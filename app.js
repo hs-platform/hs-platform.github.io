@@ -1,15 +1,40 @@
 // ==========================================
-// KONFIGURACJA SUPABASE
+// KONFIGURACJA SUPABASE (Z ZABEZPIECZENIEM)
 // ==========================================
 const SUPABASE_URL = 'https://zigguuemntpxtorrldne.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_V7vel9JcpoRPDqNe73RCWg_g-uHa86g';
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let supabaseClient = null;
+if (window.supabase && typeof window.supabase.createClient === 'function') {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} else {
+  console.error('BŁĄD: Biblioteka Supabase nie załadowała się przed app.js!');
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
+  const checkSupabase = () => {
+    if (!supabaseClient) {
+      alert('Błąd konfiguracji: Brak skryptu Supabase nad app.js w tym pliku HTML!');
+      return false;
+    }
+    return true;
+  };
+
   // 1. SPRAWDZANIE ZALOGOWANEGO UŻYTKOWNIKA
-  const { data: { user } } = await supabaseClient.auth.getUser();
-  const currentUser = user ? (user.user_metadata?.username || user.email.split('@')[0]) : null;
-  const accountType = user?.user_metadata?.account_type || '';
+  let currentUser = null;
+  let accountType = '';
+
+  if (supabaseClient) {
+    try {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (user) {
+        currentUser = user.user_metadata?.username || user.email.split('@')[0];
+        accountType = user.user_metadata?.account_type || '';
+      }
+    } catch (err) {
+      console.error('Auth check error:', err);
+    }
+  }
 
   const nav = document.querySelector('nav');
   if (nav && currentUser) {
@@ -33,6 +58,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (loginForm && document.getElementById('password') && !document.getElementById('name')) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!checkSupabase()) return;
+
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
 
@@ -48,7 +75,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 3. REJESTRACJA Z BLOKADĄ DUPLIKATÓW (createaccount.html)
   const regForm = document.querySelector('form[action="login.html"]');
   if (regForm && document.getElementById('name')) {
-    // Pozwól zaznaczyć tylko jeden Type Of Account na raz
     const typeBoxes = [document.getElementById('t1'), document.getElementById('t2'), document.getElementById('t3')].filter(Boolean);
     typeBoxes.forEach(box => {
       box.addEventListener('change', () => {
@@ -60,6 +86,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     regForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!checkSupabase()) return;
+
       const name = document.getElementById('name').value.trim();
       const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
@@ -117,6 +145,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     addForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!checkSupabase()) return;
 
       if (accountType === 'Read-only') {
         alert('Read-only accounts cannot publish articles.');
@@ -151,26 +180,30 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (searchInput && !document.getElementById('iso-search')) {
     const firstArticle = document.querySelector('.article');
     
-    const { data: saved, error } = await supabaseClient
-      .from('articles')
-      .select('*')
-      .order('created_at', { ascending: true });
+    if (supabaseClient && firstArticle) {
+      const { data: saved, error } = await supabaseClient
+        .from('articles')
+        .select('*')
+        .order('created_at', { ascending: true });
 
-    if (!error && firstArticle && saved && saved.length > 0) {
-      saved.forEach(art => {
-        const div = document.createElement('div');
-        div.className = 'article';
-        const dateStr = new Date(art.created_at).toLocaleDateString();
-        
-        div.innerHTML = `
-          <a href="#" class="article-title">${escapeHTML(art.title)}</a>
-          <p class="article-desc" style="color: #cccccc; margin: 6px 0 8px 0; font-size: 15px; line-height: 1.4;">${escapeHTML(art.description)}</p>
-          <div class="article-meta">by <a href="#">${escapeHTML(art.author)}</a> 
-            ${art.verified ? '<span class="verified">&#10004;</span>' : ''}<br>
-            ${dateStr} &bull; 0 Comments &bull; ${escapeHTML(art.tag)}
-          </div>`;
-        firstArticle.parentNode.insertBefore(div, firstArticle);
-      });
+      if (error) {
+        console.error('Supabase fetch error:', error.message);
+      } else if (saved && saved.length > 0) {
+        saved.forEach(art => {
+          const div = document.createElement('div');
+          div.className = 'article';
+          const dateStr = new Date(art.created_at).toLocaleDateString();
+          
+          div.innerHTML = `
+            <a href="#" class="article-title">${escapeHTML(art.title)}</a>
+            <p class="article-desc" style="color: #cccccc; margin: 6px 0 8px 0; font-size: 15px; line-height: 1.4;">${escapeHTML(art.description)}</p>
+            <div class="article-meta">by <a href="#">${escapeHTML(art.author)}</a> 
+              ${art.verified ? '<span class="verified">&#10004;</span>' : ''}<br>
+              ${dateStr} &bull; 0 Comments &bull; ${escapeHTML(art.tag)}
+            </div>`;
+          firstArticle.parentNode.insertBefore(div, firstArticle);
+        });
+      }
     }
 
     searchInput.addEventListener('input', (e) => {
@@ -248,22 +281,23 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       localStorage.setItem('hs_academy', code);
       alert('Joined Academy Group: ' + code);
-window.location.reload();
+      window.location.reload();
+    });
+    const savedGroup = localStorage.getItem('hs_academy');
+    const statusP = document.querySelector('p strong');
+    if (savedGroup && statusP) {
+      statusP.textContent = 'Assigned to Academy Group: ' + savedGroup;
+      statusP.style.color = '#6aa84f';
+    }
+  }
 });
-const savedGroup = localStorage.getItem('hs_academy');
-const statusP = document.querySelector('p strong');
-if (savedGroup && statusP) {
-statusP.textContent = 'Assigned to Academy Group: ' + savedGroup;
-statusP.style.color = '#6aa84f';
-}
-}
-});
+
 function escapeHTML(str) {
-return String(str).replace(/[&<>'"]/g, tag => ({
-'&': '&',
-'<': '<',
-'>': '>',
-"'": ''',
-'"': '"'
-}[tag]));
+  return String(str).replace(/[&<>'"]/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[tag]));
 }
