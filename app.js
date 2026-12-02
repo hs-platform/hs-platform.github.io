@@ -213,13 +213,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 6. TERMINAL WEBOS (studio.html)
   const terminalBox = document.querySelector('.terminal-box');
   if (terminalBox) {
+    terminalBox.style.maxHeight = '420px';
+    terminalBox.style.overflowY = 'auto';
     terminalBox.innerHTML = '<div>Terminal Hacking Studio Codespace IDE</div>' +
       '<div>[Hacking Studio 2026]</div>' +
-      '<div>LTS (web) 2.8.1v &mdash; Type <b>help</b> for commands</div>' +
-      '<div id="term-output" style="margin-top: 16px; color: #e0e0e0; font-size: 16px;"></div>' +
+      '<div>LTS (web) 2.8.1v &mdash; Type <b>help</b> for 100+ Kali commands</div>' +
+      '<div id="term-output" style="margin-top: 16px; color: #e0e0e0; font-size: 15px;"></div>' +
       '<div style="display:flex; align-items:center; margin-top: 12px; color: #ffffff;">' +
       '<span style="margin-right: 8px;">$&gt;</span>' +
-      '<input type="text" id="term-input" autocomplete="off" spellcheck="false" style="background:transparent; border:none; color:#6aa84f; font-family:inherit; font-size:18px; width:100%; margin:0; padding:0; outline:none;">' +
+      '<input type="text" id="term-input" autocomplete="off" spellcheck="false" style="background:transparent; border:none; color:#6aa84f; font-family:inherit; font-size:17px; width:100%; margin:0; padding:0; outline:none;">' +
       '</div>';
 
     const termInput = document.getElementById('term-input');
@@ -227,21 +229,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     terminalBox.addEventListener('click', () => termInput.focus());
     termInput.focus();
 
-    const commands = {
-      help: 'Available commands: help, ls, whoami, neofetch, date, iso, clear',
-      ls: 'index.html  login.html  createaccount.html  add.html  pages.html  studio.html  academy.html  legal.html  iso.html  404.html  app.js  manifest.json',
-      whoami: () => currentUser || 'guest@hs-platform',
-      date: () => new Date().toString(),
-      iso: 'METAISO.net archive mounted at /iso.html (50 families, 100 releases, SHA-256 verified).',
-      neofetch: 'OS: Hacking Studio WebOS 2.8.1 LTS | Kernel: Elephant Engine 2026 | Shell: hs-sh | Host: GitHub Pages'
-    };
+    const commands = Object.assign({}, window.KALI_COMMANDS || {}, {
+      iso: () => 'METAISO.net archive mounted at /iso.html (50 families, 100 releases, SHA-256 verified).'
+    });
 
     termInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         const raw = termInput.value.trim();
-        const cmd = raw.toLowerCase();
         termInput.value = '';
         if (!raw) return;
+
+        const parts = raw.split(/\s+/);
+        const cmd = parts[0].toLowerCase();
+        const args = parts.slice(1);
 
         const line = document.createElement('div');
         line.innerHTML = '<span style="color:#b833b8;">$&gt; ' + escapeHTML(raw) + '</span>';
@@ -253,13 +253,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         const resp = document.createElement('div');
-        resp.style.marginBottom = '8px';
+        resp.style.marginBottom = '10px';
+        resp.style.whiteSpace = 'pre-wrap';
+        resp.style.fontFamily = 'monospace';
+
         if (commands[cmd]) {
-          resp.textContent = typeof commands[cmd] === 'function' ? commands[cmd]() : commands[cmd];
+          resp.textContent = typeof commands[cmd] === 'function' ? commands[cmd](args, currentUser) : commands[cmd];
         } else {
           resp.textContent = 'hs-sh: command not found: ' + cmd + '. Type help.';
         }
         termOutput.appendChild(resp);
+        terminalBox.scrollTop = terminalBox.scrollHeight;
       }
     });
   }
