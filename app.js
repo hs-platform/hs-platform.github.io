@@ -147,11 +147,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       e.preventDefault();
       if (!checkSupabase()) return;
 
-      if (accountType === 'Read-only') {
-        alert('Read-only accounts cannot publish articles.');
-        return;
-      }
-
+     
       const title = document.getElementById('article-title').value.trim();
       const bioEl = document.getElementById('bio');
       const description = bioEl ? bioEl.value.trim() : 'No description provided.';
