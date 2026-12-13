@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hs-platform.github.io/sitemap.xml
