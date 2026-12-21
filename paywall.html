@@ -1,175 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Payment - SBC Shop</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<style>
-  body { font-family: system-ui, sans-serif; background: #fff; color: #1f2937; display: flex; flex-direction: column; align-items: center; padding: 40px 16px; margin: 0; }
-  header { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; color: #7c3aed; font-size: 28px; font-weight: 800; }
-  .box { width: 100%; max-width: 400px; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(124,58,237,.08); }
-  h2 { color: #7c3aed; font-size: 18px; text-align: center; margin: 0 0 20px; }
-  .btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; margin-bottom: 12px; background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; color: #7c3aed; font-weight: 700; font-size: 16px; cursor: pointer; }
-  .btn:hover { border-color: #7c3aed; background: #f5f3ff; }
-  .left { display: flex; align-items: center; gap: 12px; }
-  .ico { width: 38px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
-  .ico-blik { background: #111827; color: #fff; gap: 3px; }
-  .ico-blik i { width: 6px; height: 6px; background: #ef4444; border-radius: 50%; display: inline-block; }
-  .ico-card { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
-  .ico-pp { background: #eff6ff; color: #1d4ed8; font-style: italic; font-size: 15px; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); align-items: center; justify-content: center; padding: 16px; }
-  .modal.open { display: flex; }
-  .card { background: #fff; width: 100%; max-width: 360px; border-radius: 16px; padding: 24px; }
-  .top { display: flex; justify-content: space-between; align-items: center; color: #7c3aed; font-weight: 700; margin-bottom: 16px; }
-  .close { background: none; border: none; font-size: 22px; cursor: pointer; color: #6b7280; }
-  label { display: block; font-size: 13px; font-weight: 600; color: #7c3aed; margin: 10px 0 4px; }
-  input { width: 100%; box-sizing: border-box; padding: 10px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 15px; }
-  input:focus { outline: none; border-color: #7c3aed; }
-  .input-wrap { position: relative; }
-  .c-type { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 800; color: #7c3aed; background: #f5f3ff; padding: 3px 7px; border-radius: 5px; display: none; }
-  .err { color: #dc2626; font-size: 12px; font-weight: 600; margin-top: 5px; display: none; }
-  .row { display: flex; gap: 10px; }
-  .pay { width: 100%; margin-top: 16px; padding: 12px; background: #7c3aed; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
-  .pay:hover { background: #6d28d9; }
-  .ok-wrap { text-align: center; padding: 12px 0; }
-  .ok-ico { width: 52px; height: 52px; border-radius: 50%; background: #f5f3ff; color: #7c3aed; font-size: 26px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-  .ok-title { color: #7c3aed; font-size: 20px; font-weight: 800; margin: 0 0 6px; }
-  .ok-desc { color: #6b7280; font-size: 14px; margin: 0 0 16px; }
-  .spin { width: 46px; height: 46px; border: 4px solid #f5f3ff; border-top-color: #7c3aed; border-radius: 50%; animation: sp .8s linear infinite; margin: 0 auto 14px; }
-  @keyframes sp { to { transform: rotate(360deg); } }
-</style>
-</head>
-<body>
-
-<header>
-  <svg width="42" height="42" viewBox="0 0 100 100">
-    <g fill="none" stroke="#111827" stroke-width="7.5">
-      <ellipse cx="50" cy="21" rx="14" ry="8"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(60 50 50)"/>
-      <ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(120 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(180 50 50)"/>
-      <ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(240 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(300 50 50)"/>
-    </g>
-  </svg>
-  <span>SBC SHOP</span>
-</header>
-
-<div class="box">
-  <h2>Select Payment Method</h2>
-  <button class="btn" onclick="openM('m-blik')">
-    <span class="left"><span class="ico ico-blik"><i></i>blik</span><span>BLIK</span></span>
-    <span>&rarr;</span>
-  </button>
-  <button class="btn" onclick="openM('m-card')">
-    <span class="left">
-      <span class="ico ico-card">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-      </span>
-      <span>Credit Card</span>
-    </span>
-    <span>&rarr;</span>
-  </button>
-  <button class="btn" onclick="openM('m-pp')">
-    <span class="left"><span class="ico ico-pp">P</span><span>PayPal</span></span>
-    <span>&rarr;</span>
-  </button>
-</div>
-
-<!-- BLIK -->
-<div id="m-blik" class="modal" onclick="if(event.target===this)closeM('m-blik')">
-  <form class="card" onsubmit="done(event,'m-blik','BLIK')">
-    <div class="top"><span>Pay with BLIK</span><button type="button" class="close" onclick="closeM('m-blik')">&times;</button></div>
-    <label>6-digit BLIK code</label>
-    <input type="text" maxlength="6" pattern="\d{6}" placeholder="000000" required style="text-align:center;font-size:20px;letter-spacing:6px;" oninput="this.value=this.value.replace(/\D/g,'')">
-    <button class="pay">Pay with BLIK</button>
-  </form>
-</div>
-
-<!-- KARTA -->
-<div id="m-card" class="modal" onclick="if(event.target===this)closeM('m-card')">
-  <form class="card" onsubmit="done(event,'m-card','Credit Card')">
-    <div class="top"><span>Credit Card</span><button type="button" class="close" onclick="closeM('m-card')">&times;</button></div>
-    <label>Card Number</label>
-    <div class="input-wrap">
-      <input id="c-num" type="text" maxlength="19" placeholder="0000 0000 0000 0000" required oninput="fmtCard(this)" style="padding-right:85px;">
-      <span id="c-badge" class="c-type"></span>
-    </div>
-    <div id="c-err" class="err">Invalid card number (Luhn check failed)</div>
-    <div class="row">
-      <div><label>Expiry Date</label><input type="text" maxlength="5" placeholder="MM/YY" required oninput="let v=this.value.replace(/\D/g,'');this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2,4):v"></div>
-      <div><label>CVC</label><input type="text" maxlength="4" placeholder="123" required oninput="this.value=this.value.replace(/\D/g,'')"></div>
-    </div>
-    <button class="pay">Pay Now</button>
-  </form>
-</div>
-
-<!-- PAYPAL -->
-<div id="m-pp" class="modal" onclick="if(event.target===this)closeM('m-pp')">
-  <form class="card" onsubmit="done(event,'m-pp','PayPal')">
-    <div class="top"><span>PayPal Checkout</span><button type="button" class="close" onclick="closeM('m-pp')">&times;</button></div>
-    <label>PayPal Email</label>
-    <input type="email" placeholder="email@example.com" required>
-    <label>Password</label>
-    <input type="password" placeholder="••••••••" required>
-    <button class="pay">Log In & Pay</button>
-  </form>
-</div>
-
-<!-- ŁADOWANIE -->
-<div id="m-load" class="modal">
-  <div class="card ok-wrap">
-    <div class="spin"></div>
-    <h3 class="ok-title">Processing Payment...</h3>
-    <p class="ok-desc" style="margin:0;">Please wait while we verify your transaction</p>
-  </div>
-</div>
-
-<!-- POTWIERDZENIE PŁATNOŚCI -->
-<div id="m-ok" class="modal" onclick="if(event.target===this)closeM('m-ok')">
-  <div class="card ok-wrap">
-    <div class="ok-ico">&#10003;</div>
-    <h3 class="ok-title">Payment Successful!</h3>
-    <p id="ok-msg" class="ok-desc"></p>
-    <button class="pay" onclick="window.location.href=new URLSearchParams(location.search).get('from')||'sbcshop.html'">Done</button>
-  </div>
-</div>
-
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Payment - SBC Shop</title><link rel="icon" type="image/png" href="favicon.png"><link rel="stylesheet" href="https://unpkg.com"/><script src="https://unpkg.com"></script><style>
+body{font-family:system-ui,sans-serif;background:#fff;color:#1f2937;display:flex;flex-direction:column;align-items:center;padding:30px 16px;margin:0}header{display:flex;align-items:center;gap:12px;margin-bottom:24px;color:#7c3aed;font-size:28px;font-weight:800;cursor:pointer}.box{width:100%;max-width:420px;border:1px solid #e5e7eb;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(124,58,237,.08)}h2{color:#7c3aed;font-size:18px;text-align:center;margin:0 0 16px}.btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;margin-bottom:10px;background:#fff;border:2px solid #e5e7eb;border-radius:12px;color:#7c3aed;font-weight:700;font-size:15px;cursor:pointer}.btn:hover,.btn.act{border-color:#7c3aed;background:#f5f3ff}.l{display:flex;align-items:center;gap:10px}.ico{width:40px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}label{display:block;font-size:13px;font-weight:600;color:#7c3aed;margin:10px 0 4px}input{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:14px}input:focus{outline:none;border-color:#7c3aed}.row{display:flex;gap:10px}.pay{width:100%;margin-top:14px;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}.pay:hover{background:#6d28d9}#map{height:220px;width:100%;border-radius:10px;border:1.5px solid #ddd6fe;margin-top:6px;z-index:1}.info,.bar{background:#f5f3ff;color:#5b21b6;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:600;margin-top:8px}.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px;z-index:1000}.modal.open{display:flex}.card{background:#fff;width:100%;max-width:350px;border-radius:16px;padding:22px}.top{display:flex;justify-content:space-between;color:#7c3aed;font-weight:700;margin-bottom:12px}.err{color:#dc2626;font-size:12px;font-weight:600;margin-top:4px;display:none}.spin{width:42px;height:42px;border:4px solid #f5f3ff;border-top-color:#7c3aed;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
+<header onclick="location.href=new URLSearchParams(location.search).get('from')||'sbcshop.html'"><svg width="40" height="40" viewBox="0 0 100 100"><g fill="none" stroke="#111827" stroke-width="7.5"><ellipse cx="50" cy="21" rx="14" ry="8"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(60 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(120 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(180 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(240 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(300 50 50)"/></g></svg><span>SBC SHOP</span></header>
+<div id="s1" class="box"><h2>Step 1: Delivery Method</h2>
+<button id="bi" class="btn" onclick="ship('inpost')"><span class="l"><span class="ico" style="background:#facc15;color:#111">InPost</span>InPost Parcel Locker</span><span>&rarr;</span></button>
+<button id="bd" class="btn" onclick="ship('dpd')"><span class="l"><span class="ico" style="background:#dc2626;color:#fff">dpd</span>DPD Courier</span><span>&rarr;</span></button>
+<div id="si" style="display:none"><label>Select a locker or click anywhere on the map:</label><div id="map"></div><div id="li" class="info">No locker selected</div><button class="pay" onclick="okInpost()">Continue to Payment</button></div>
+<form id="sd" style="display:none" onsubmit="okDpd(event)"><label>Full Name</label><input id="dn" required placeholder="John Doe"><label>Street & Number</label><input id="da" required placeholder="Main St 12"><div class="row"><div><label>City</label><input id="dc" required placeholder="Warsaw"></div><div><label>Phone</label><input id="dp" required placeholder="+48 500 600 700"></div></div><button class="pay">Continue to Payment</button></form></div>
+<div id="s2" class="box" style="display:none"><div class="bar"><span id="sum"></span><button style="border:none;background:none;color:#7c3aed;font-weight:700;cursor:pointer;text-decoration:underline" onclick="s2.style.display='none';s1.style.display='block'">Edit</button></div><h2>Step 2: Payment Method</h2>
+<button class="btn" onclick="openM('mb')"><span class="l"><span class="ico" style="background:#111;color:#fff">blik</span>BLIK</span><span>&rarr;</span></button>
+<button class="btn" onclick="openM('mc')"><span class="l"><span class="ico" style="background:#f5f3ff;border:1px solid #ddd6fe">CARD</span>Credit Card</span><span>&rarr;</span></button>
+<button class="btn" onclick="openM('mp')"><span class="l"><span class="ico" style="background:#eff6ff;color:#1d4ed8;font-style:italic">P</span>PayPal</span><span>&rarr;</span></button></div>
+<div id="mb" class="modal" onclick="if(event.target===this)closeM('mb')"><form class="card" onsubmit="done(event,'mb','BLIK')"><div class="top"><span>Pay with BLIK</span><span style="cursor:pointer" onclick="closeM('mb')">&times;</span></div><label>6-digit BLIK code</label><input maxlength="6" pattern="\d{6}" placeholder="000000" required style="text-align:center;font-size:20px;letter-spacing:6px" oninput="this.value=this.value.replace(/\D/g,'')"><button class="pay">Pay with BLIK</button></form></div>
+<div id="mc" class="modal" onclick="if(event.target===this)closeM('mc')"><form class="card" onsubmit="done(event,'mc','Credit Card')"><div class="top"><span>Credit Card</span><span style="cursor:pointer" onclick="closeM('mc')">&times;</span></div><label>Card Number <span id="ct" style="float:right"></span></label><input id="cn" maxlength="19" placeholder="0000 0000 0000 0000" required oninput="fmt(this)"><div id="ce" class="err">Invalid card number (Luhn check failed)</div><div class="row"><div><label>Expiry</label><input maxlength="5" placeholder="MM/YY" required oninput="let v=this.value.replace(/\D/g,'');this.value=v.length>2?v.slice(0,2)+'/'+v.slice(2,4):v"></div><div><label>CVC</label><input maxlength="4" placeholder="123" required oninput="this.value=this.value.replace(/\D/g,'')"></div></div><button class="pay">Pay Now</button></form></div>
+<div id="mp" class="modal" onclick="if(event.target===this)closeM('mp')"><form class="card" onsubmit="done(event,'mp','PayPal')"><div class="top"><span>PayPal</span><span style="cursor:pointer" onclick="closeM('mp')">&times;</span></div><label>Email</label><input type="email" required placeholder="email@example.com"><label>Password</label><input type="password" required placeholder="••••••••"><button class="pay">Log In & Pay</button></form></div>
+<div id="ml" class="modal"><div class="card" style="text-align:center"><div class="spin"></div><h3 style="color:#7c3aed;margin:0 0 6px">Processing Payment...</h3><p style="color:#6b7280;font-size:13px;margin:0">Verifying transaction</p></div></div>
+<div id="mo" class="modal"><div class="card" style="text-align:center"><div style="font-size:32px;color:#7c3aed">&#10003;</div><h3 style="color:#7c3aed;margin:6px 0">Payment Successful!</h3><p id="om" style="color:#6b7280;font-size:13px"></p><button class="pay" onclick="location.href=new URLSearchParams(location.search).get('from')||'sbcshop.html'">Done</button></div></div>
 <script>
-  const openM = id => document.getElementById(id).classList.add('open');
-  const closeM = id => document.getElementById(id).classList.remove('open');
-  function luhn(num) {
-    let s = 0, alt = false;
-    for (let i = num.length - 1; i >= 0; i--) {
-      let n = parseInt(num[i], 10);
-      if (alt && (n *= 2) > 9) n -= 9;
-      s += n; alt = !alt;
-    }
-    return num.length >= 13 && s % 10 === 0;
-  }
-  function fmtCard(el) {
-    let d = el.value.replace(/\D/g, '');
-    el.value = d.replace(/(.{4})/g, '$1 ').trim();
-    document.getElementById('c-err').style.display = 'none';
-    let b = document.getElementById('c-badge');
-    let t = /^4/.test(d) ? 'VISA' : /^(5[1-5]|2[2-7])/.test(d) ? 'MASTERCARD' : /^3[47]/.test(d) ? 'AMEX' : '';
-    b.textContent = t;
-    b.style.display = t ? 'inline-block' : 'none';
-  }
-  function done(e, id, name) {
-    e.preventDefault();
-    if (id === 'm-card' && !luhn(document.getElementById('c-num').value.replace(/\D/g, ''))) {
-      document.getElementById('c-err').style.display = 'block';
-      return;
-    }
-    closeM(id);
-    e.target.reset();
-    document.getElementById('c-badge').style.display = 'none';
-    openM('m-load');
-    setTimeout(() => {
-      closeM('m-load');
-      document.getElementById('ok-msg').textContent = 'Transaction completed via ' + name + '.';
-      openM('m-ok');
-    }, 1500);
-  }
-</script>
-</body>
-</html>
+let mInit=0,map,pin,loc="",deliv="",pts=[["GNI01M","Gniezno, Warszawska 40",52.5348,17.5826],["POZ14N","Poznan, Glogowska 18",52.4005,16.9012],["WAW01A","Warsaw, Marszalkowska 104",52.2297,21.0122],["KRK05M","Krakow, Pawia 5",50.0647,19.9450],["WRO09N","Wroclaw, Swidnicka 40",51.1079,17.0385],["GDA03A","Gdansk, Podwale 1",54.3520,18.6466]];
+function ship(t){bi.classList.toggle('act',t==='inpost');bd.classList.toggle('act',t==='dpd');si.style.display=t==='inpost'?'block':'none';sd.style.display=t==='dpd'?'block':'none';if(t==='inpost'){if(!mInit){map=L.map('map').setView([52.0,19.1],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);pts.forEach(([c,a,lt,lg])=>L.marker([lt,lg]).addTo(map).bindPopup(c+' - '+a).on('click',()=>{if(pin)map.removeLayer(pin);loc=c+' ('+a+')';li.textContent='Selected: '+loc}));map.on('click',e=>{let lt=e.latlng.lat.toFixed(4),lg=e.latlng.lng.toFixed(4);if(pin)map.removeLayer(pin);pin=L.marker([lt,lg]).addTo(map).bindPopup('Locker '+lt+', '+lg).openPopup();loc='Custom ('+lt+', '+lg+')';li.textContent='Selected: '+loc});mInit=1}setTimeout(()=>map.invalidateSize(),100)}}
+function okInpost(){if(!loc)return alert('Select a parcel locker on the map');deliv='InPost: '+loc;sum.textContent=deliv;s1.style.display='none';s2.style.display='block'}
+function okDpd(e){e.preventDefault();deliv='DPD: '+dn.value+', '+da.value+', '+dc.value;sum.textContent=deliv;s1.style.display='none';s2.style.display='block'}
+const openM=id=>document.getElementById(id).classList.add('open'),closeM=id=>document.getElementById(id).classList.remove('open');
+function fmt(el){let d=el.value.replace(/\D/g,'');el.value=d.replace(/(.{4})/g,'$1 ').trim();ce.style.display='none';ct.textContent=/^4/.test(d)?'VISA':/^(5[1-5]|2[2-7])/.test(d)?'MASTERCARD':/^3[47]/.test(d)?'AMEX':''}
+function luhn(n){let s=0,a=0;for(let i=n.length-1;i>=0;i--){let x=+n[i];if(a&&(x*=2)>9)x-=9;s+=x;a=!a}return n.length>=13&&s%10===0}
+function done(e,id,m){e.preventDefault();if(id==='mc'&&!luhn(cn.value.replace(/\D/g,''))){ce.style.display='block';return}closeM(id);e.target.reset();ct.textContent='';openM('ml');setTimeout(()=>{closeM('ml');om.textContent='Paid via '+m+'. '+deliv;openM('mo')},1500)}
+</script></body></html>
