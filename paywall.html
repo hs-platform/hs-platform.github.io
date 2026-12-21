@@ -6,7 +6,7 @@ const tr={
 };
 function setLang(l){
   curL=l;localStorage.setItem('sbc_lang',l);const t=tr[l];
-  document.getElementById('cur-lang').innerHTML=l==='en'?'&#127468;&#127463; English':'&#127477;&#127473; Polski';
+  document.getElementById('cur-lang').innerHTML=l==='en'?'<svg class="flag-ico" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg><span>English</span>':'<svg class="flag-ico" viewBox="0 0 16 10"><rect width="16" height="5" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg><span>Polski</span>';
   document.getElementById('dot-en').style.display=l==='en'?'inline-block':'none';
   document.getElementById('dot-pl').style.display=l==='pl'?'inline-block':'none';
   document.getElementById('lmenu').classList.remove('show');
@@ -42,21 +42,25 @@ const initL=new URLSearchParams(location.search).get('lang')||localStorage.getIt
 </script><style>
 body{font-family:system-ui,sans-serif;background:#fff;color:#1f2937;display:flex;flex-direction:column;align-items:center;padding:30px 16px;margin:0}header{display:flex;align-items:center;gap:12px;margin-bottom:24px;color:#7c3aed;font-size:28px;font-weight:800;cursor:pointer}.box{width:100%;max-width:420px;border:1px solid #e5e7eb;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(124,58,237,.08)}h2{color:#7c3aed;font-size:18px;text-align:center;margin:0 0 16px}.btn{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;margin-bottom:10px;background:#fff;border:2px solid #e5e7eb;border-radius:12px;color:#7c3aed;font-weight:700;font-size:15px;cursor:pointer}.btn:hover,.btn.act{border-color:#7c3aed;background:#f5f3ff}.l{display:flex;align-items:center;gap:10px}.ico{width:40px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}label{display:block;font-size:13px;font-weight:600;color:#7c3aed;margin:10px 0 4px}input{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #d1d5db;border-radius:8px;font-size:14px}input:focus{outline:none;border-color:#7c3aed}.row{display:flex;gap:10px}.pay{width:100%;margin-top:14px;padding:12px;background:#7c3aed;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}.pay:hover{background:#6d28d9}#map{height:220px;width:100%;border-radius:10px;border:1.5px solid #ddd6fe;margin-top:6px;z-index:1}.info,.bar{background:#f5f3ff;color:#5b21b6;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:600;margin-top:8px}.bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px}.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:16px;z-index:1000}.modal.open{display:flex}.card{background:#fff;width:100%;max-width:350px;border-radius:16px;padding:22px}.top{display:flex;justify-content:space-between;color:#7c3aed;font-weight:700;margin-bottom:12px}.err{color:#dc2626;font-size:12px;font-weight:600;margin-top:4px;display:none}.spin{width:42px;height:42px;border:4px solid #f5f3ff;border-top-color:#7c3aed;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px}@keyframes sp{to{transform:rotate(360deg)}}
 
-.lang-box{position:fixed;top:16px;right:16px;z-index:1100;font-size:13px}
-.lang-btn{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;color:#7c3aed;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(124,58,237,.08)}
-.lang-btn:hover{border-color:#7c3aed;background:#f5f3ff}
-.lang-menu{display:none;position:absolute;right:0;margin-top:6px;background:#fff;border:1.5px solid #e5e7eb;border-radius:10px;min-width:130px;box-shadow:0 10px 25px rgba(0,0,0,.1);overflow:hidden}
+.lang-box{position:fixed;top:22px;right:24px;z-index:1100}
+.lang-btn{display:flex;align-items:center;gap:12px;padding:12px 20px;background:#f3f4f6;border:2px solid #d1d5db;border-radius:14px;color:#1f2937;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.08);transition:.15s}
+.lang-btn:hover{background:#e5e7eb;border-color:#7c3aed;color:#7c3aed}
+.lang-menu{display:none;position:absolute;right:0;margin-top:8px;background:#f3f4f6;border:2px solid #d1d5db;border-radius:14px;min-width:190px;box-shadow:0 12px 28px rgba(0,0,0,.14);overflow:hidden}
 .lang-menu.show{display:block}
-.lang-opt{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer;color:#1f2937;font-weight:600}
-.lang-opt:hover{background:#f5f3ff;color:#7c3aed}
-.dot{width:8px;height:8px;border-radius:50%;background:#16a34a}
+.lang-opt{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;font-size:16px;cursor:pointer;color:#1f2937;font-weight:700;border-bottom:1px solid #e5e7eb}
+.lang-opt:last-child{border-bottom:none}
+.lang-opt:hover{background:#e5e7eb;color:#7c3aed}
+.l-row{display:flex;align-items:center;gap:10px}
+.flag-ico{width:24px;height:16px;border-radius:3px;box-shadow:0 0 2px rgba(0,0,0,.3);flex-shrink:0}
+.dot{width:11px;height:11px;border-radius:50%;background:#16a34a}
 </style></head><body>
 <div class="lang-box">
-  <button class="lang-btn" onclick="lmenu.classList.toggle('show')"><span id="cur-lang">&#127468;&#127463; English</span><span>&#9662;</span></button>
+  <button class="lang-btn" onclick="lmenu.classList.toggle('show')"><span id="cur-lang" class="l-row"><svg class="flag-ico" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg><span>English</span></span><span style="font-size:14px">&#9662;</span></button>
   <div id="lmenu" class="lang-menu">
-    <div class="lang-opt" onclick="setLang('en')"><span>&#127468;&#127463; English</span><span id="dot-en" class="dot"></span></div>
-    <div class="lang-opt" onclick="setLang('pl')"><span>&#127477;&#127473; Polski</span><span id="dot-pl" class="dot" style="display:none"></span></div>
+    <div class="lang-opt" onclick="setLang('en')"><span class="l-row"><svg class="flag-ico" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg><span>English</span></span><span id="dot-en" class="dot"></span></div>
+    <div class="lang-opt" onclick="setLang('pl')"><span class="l-row"><svg class="flag-ico" viewBox="0 0 16 10"><rect width="16" height="5" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg><span>Polski</span></span><span id="dot-pl" class="dot" style="display:none"></span></div>
   </div>
+</div>
 </div>
 
 <header onclick="location.href=new URLSearchParams(location.search).get('from')||'sbcshop.html'"><svg width="40" height="40" viewBox="0 0 100 100"><g fill="none" stroke="#111827" stroke-width="7.5"><ellipse cx="50" cy="21" rx="14" ry="8"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(60 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(120 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(180 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(240 50 50)"/><ellipse cx="50" cy="21" rx="14" ry="8" transform="rotate(300 50 50)"/></g></svg><span>SBC SHOP</span></header>
@@ -91,7 +95,7 @@ const tr={
 };
 function setLang(l){
   curL=l;localStorage.setItem('sbc_lang',l);const t=tr[l];
-  document.getElementById('cur-lang').innerHTML=l==='en'?'&#127468;&#127463; English':'&#127477;&#127473; Polski';
+  document.getElementById('cur-lang').innerHTML=l==='en'?'<svg class="flag-ico" viewBox="0 0 60 30"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></svg><span>English</span>':'<svg class="flag-ico" viewBox="0 0 16 10"><rect width="16" height="5" fill="#fff"/><rect y="5" width="16" height="5" fill="#dc143c"/></svg><span>Polski</span>';
   document.getElementById('dot-en').style.display=l==='en'?'inline-block':'none';
   document.getElementById('dot-pl').style.display=l==='pl'?'inline-block':'none';
   document.getElementById('lmenu').classList.remove('show');
